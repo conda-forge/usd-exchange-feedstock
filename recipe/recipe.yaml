@@ -1,5 +1,5 @@
 context:
-  version: "3.0.1"
+  version: "3.1.0"
   # Reuse these exact patterns in the owning output and runtime exclusions.
   python_files: "**/site-packages/**"
   devel_files: "${{ 'Library/' if win else '' }}{include/**,lib/cmake/**,lib/pkgconfig/**,lib/*.a,lib/*.lib,share/pkgconfig/**,share/doc/**,share/man/**,dev/**,bin/*.pdb}"
@@ -10,7 +10,7 @@ recipe:
 
 source:
   url: https://github.com/NVIDIA-Omniverse/usd-exchange/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 4e0a8b387aea521ceac3a3e07da740a74e2a2a15a9dc490295fffff48a389e7c
+  sha256: d067f210f6e731a994d02e498724c287e3a4cc9ea9d7362d82a3be3751fb26b7
   patches:
     - use-pxr-targets.patch
     - macos-build.patch
@@ -21,7 +21,7 @@ source:
     - macos-typeinfo-visibility.patch
 
 build:
-  number: 1
+  number: 0
 
 outputs:
   # Build all artifacts together, against the same Python and OpenUSD ABI.
