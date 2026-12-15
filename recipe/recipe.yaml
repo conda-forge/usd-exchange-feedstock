@@ -11,14 +11,6 @@ recipe:
 source:
   url: https://github.com/NVIDIA-Omniverse/usd-exchange/archive/refs/tags/v${{ version }}.tar.gz
   sha256: d067f210f6e731a994d02e498724c287e3a4cc9ea9d7362d82a3be3751fb26b7
-  patches:
-    - use-pxr-targets.patch
-    - macos-build.patch
-    - remove-dev-tools.patch
-    - disable-werror.patch
-    - namespace-alias.patch
-    - upstream-cpp-tests.patch
-    - macos-typeinfo-visibility.patch
 
 build:
   number: 0
@@ -60,6 +52,8 @@ outputs:
         - tbb-devel
         - doctest
         - cxxopts
+        # Enables the binaryless schema parity tests, which are skipped without it.
+        - jinja2
 
   - package:
       name: libusd-exchange
@@ -140,7 +134,7 @@ outputs:
           - cmake-package-check usdex --targets usdex::core usdex::rtx
           - cmake-package-check usd-exchange --targets usdex::core usdex::rtx
           # Match the SDK deployment target; compiler activation may default to macOS 10.9.
-          - cmake -S test-consumer -B consumer-build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ '-DCMAKE_OSX_DEPLOYMENT_TARGET=' ~ c_stdlib_version if osx else '' }}
+          - cmake -S test-consumer -B consumer-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSDEX_EXPECTED_VERSION=${{ version }} ${{ '-DCMAKE_OSX_DEPLOYMENT_TARGET=' ~ c_stdlib_version if osx else '' }}
           - cmake --build consumer-build --config Release
           - ctest --test-dir consumer-build -C Release --output-on-failure
         files:
@@ -157,6 +151,9 @@ outputs:
       name: usd-exchange
     inherit: usd-exchange-build
     build:
+      python:
+        entry_points:
+          - usdexGenSchema = usdex.schema_dev._GenSchema:main
       dynamic_linking:
         overlinking_behavior: error
       files:
@@ -173,11 +170,14 @@ outputs:
       run:
         - python
         - ${{ pin_subpackage('libusd-exchange', exact=True) }}
+        # Required by usdexGenSchema to generate schemas.
+        - jinja2
     tests:
       - package_contents:
           site_packages:
             - usdex/core/__init__.py
             - usdex/rtx/__init__.py
+            - usdex/schema_dev/__init__.py
             - usdex/test/__init__.py
             - usd_exchange-${{ version }}.dist-info/METADATA
             - usd_exchange-${{ version }}.dist-info/INSTALLER
@@ -190,7 +190,9 @@ outputs:
           imports:
             - usdex.core
             - usdex.rtx
+            - usdex.schema_dev
       - script:
+          - usdexGenSchema --help
           - python -W error::RuntimeWarning -c "import usdex.core; import usdex.rtx"
           - python check_pip_metadata.py ${{ version }}
         files:
