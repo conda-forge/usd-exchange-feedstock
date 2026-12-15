@@ -1,5 +1,6 @@
-find_package(usdex 3.0.1 REQUIRED)
-find_package(usdex 3.0.1 REQUIRED)
+find_package(usdex ${USDEX_EXPECTED_VERSION} REQUIRED)
+find_package(usdex ${USDEX_EXPECTED_VERSION} REQUIRED)
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE usdex::core usdex::rtx)
+target_compile_definitions(consumer PRIVATE USDEX_EXPECTED_VERSION="${USDEX_EXPECTED_VERSION}")
 add_test(NAME native-consumer COMMAND consumer)

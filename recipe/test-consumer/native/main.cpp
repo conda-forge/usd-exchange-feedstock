@@ -4,5 +4,5 @@
 
 int main()
 {
-    return std::strcmp(usdex::core::version(), "3.0.1");
+    return std::strcmp(usdex::core::version(), USDEX_EXPECTED_VERSION);
 }
