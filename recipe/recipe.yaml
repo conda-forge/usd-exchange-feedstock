@@ -131,6 +131,9 @@ outputs:
               - lib/libusdex_*.dylib
               - ${{ 'Library/' if win else '' }}dev/**
       - script:
+          # cmake-package-check ignores CMAKE_ARGS, so set the deployment target through the environment.
+          - if: osx
+            then: export MACOSX_DEPLOYMENT_TARGET=${{ c_stdlib_version }}
           - cmake-package-check usdex --targets usdex::core usdex::rtx
           - cmake-package-check usd-exchange --targets usdex::core usdex::rtx
           # Match the SDK deployment target; compiler activation may default to macOS 10.9.
